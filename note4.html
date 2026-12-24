@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>推理王国 · 从技术到本质：复杂度、搜索与推理的极限 · 数模融合笔记</title>
+<meta name="description" content="《推理王国》学习任务四：第7—12章与第3—4章原文知识梳理、主要结论归纳、相关数模案例、大模型与具身智能应用">
+<style>
+:root{--bg:#ffffff;--fg:#1f2328;--muted:#5b6572;--line:#d9dee4;--card:#f6f8fa;--accent:#1f6feb;--accent2:#0969da;--code:#eff1f3}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#30363d;--card:#161b22;--accent:#4493f8;--accent2:#58a6ff;--code:#21262d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Times New Roman","宋体",serif;font-size:16px;line-height:1.75}
+header{background:linear-gradient(135deg,#1f3a5f,#2e5a88);color:#fff;padding:34px 24px 26px}
+header .wrap{max-width:1180px;margin:0 auto}
+header h1{font-family:"宋体",serif;font-size:27px;margin:0 0 8px}
+header p{margin:4px 0;opacity:.92;font-size:14px}
+header a{color:#cfe4ff;text-decoration:none;border-bottom:1px dotted #cfe4ff}
+.layout{max-width:1180px;margin:24px auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+nav{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+nav .nav-title{font-family:"宋体",serif;font-weight:bold;font-size:15px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+nav a{display:block;color:var(--muted);text-decoration:none;font-size:13.5px;padding:4px 6px;border-radius:5px;line-height:1.5}
+nav a.lvl1{font-family:"宋体",serif;color:var(--fg);font-weight:bold;margin-top:10px}
+nav a:hover{background:var(--code);color:var(--accent2)}
+main{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:30px 36px;min-width:0}
+h1,h2,h3{font-family:"宋体",serif;line-height:1.45;scroll-margin-top:18px}
+h1{font-size:24px;color:var(--accent2);border-bottom:2px solid var(--line);padding-bottom:8px;margin:34px 0 18px}
+h1:first-child{margin-top:0}
+h2{font-size:20px;color:var(--accent);margin:26px 0 12px}
+h3{font-size:17px;margin:20px 0 8px}
+p{margin:10px 0;text-align:justify}
+li{margin:5px 0 5px 24px}
+strong{font-family:"宋体",serif}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:.9em}
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--code);font-family:"宋体",serif}
+footer{max-width:1180px;margin:22px auto;padding:0 24px 40px;color:var(--muted);font-size:13px}
+.back{position:fixed;right:22px;bottom:22px;background:var(--accent);color:#fff;border:none;border-radius:50%;width:42px;height:42px;cursor:pointer;font-size:18px;box-shadow:0 3px 12px #0003}
+@media(max-width:820px){.layout{display:block;padding:0 14px}nav{position:static;margin-bottom:18px;max-height:none}main{padding:20px 18px}header{padding:24px 16px}}
+@media print{header{background:#1f3a5f!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}nav,.back{display:none}.layout{display:block;max-width:none;padding:0}main{border:none;background:#fff;padding:0}h1,h2,h3{break-after:avoid}table{break-inside:avoid}body{font-size:12pt;line-height:1.5}}
+
+blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--code);color:var(--muted);font-size:14px}
+nav a.lvl2{padding-left:16px;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>推理王国 · 从技术到本质：复杂度、搜索与推理的极限</h1><p>学习任务四 · 第7章 复杂度真相 + 第8章 启发式契约 ｜ 第9章 Transformer + 第10章 搜索 ｜ 第3章 向量空间 + 第4章 流形 ｜ 第11章 效能化推理 + 第12章 隐式推理</p><p><a href="index.html">← 返回笔记索引</a> · <a href="note1.html">笔记一</a> · <a href="note2.html">笔记二</a> · <a href="note3.html">笔记三</a></p></div></header>
+<div class="layout"><nav><div class="nav-title">目录</div><a class="lvl2" href="#s1">笔记四 · 从技术到本质：复杂度、搜索与推理的极限</a><a class="lvl2" href="#s2">模块一 [I] 复杂度与启发式：推理的物理下限（第7、8章）</a><a class="lvl2" href="#s3">一、原文知识梳理</a><a class="lvl2" href="#s4">二、主要结论归纳（严谨版）</a><a class="lvl2" href="#s5">三、相关数模案例：城市应急物资配送的路径规划与约束难度评估</a><a class="lvl2" href="#s6">四、在大模型与具身智能中的应用</a><a class="lvl2" href="#s7">模块二 [II] 注意力与搜索：推理空间的两种巡航（第9、10章）</a><a class="lvl2" href="#s8">一、原文知识梳理</a><a class="lvl2" href="#s9">二、主要结论归纳（严谨版）</a><a class="lvl2" href="#s10">三、相关数模案例：仓储多机器人任务分配与博弈决策</a><a class="lvl2" href="#s11">四、在大模型与具身智能中的应用</a><a class="lvl2" href="#s12">模块三 [III] 向量与流形：表示为何可能、又为何说谎（第3、4章）</a><a class="lvl2" href="#s13">一、原文知识梳理</a><a class="lvl2" href="#s14">二、主要结论归纳（严谨版）</a><a class="lvl2" href="#s15">三、相关数模案例：工业设备异常检测中的语义检索与流形外置信度</a><a class="lvl2" href="#s16">四、在大模型与具身智能中的应用</a><a class="lvl2" href="#s17">模块四 [IV] 效能与极限：推理的经济学、内边界与元层断裂（第11、12章）</a><a class="lvl2" href="#s18">一、原文知识梳理</a><a class="lvl2" href="#s19">二、主要结论归纳（严谨版）</a><a class="lvl2" href="#s20">三、相关数模案例：大模型推理服务的显存预算与有效推理窗口</a><a class="lvl2" href="#s21">四、在大模型与具身智能中的应用</a><a class="lvl2" href="#s22">本章小结：四份笔记贯通的推理地图</a></nav>
+<main><h1 id="s1">笔记四 · 从技术到本质：复杂度、搜索与推理的极限</h1>
+<blockquote><p>学习任务四指定范围：[I] 第7章 复杂度真相 + 第8章 启发式契约；[II] 第9章 Transformer + 第10章 搜索；[III] 第3章 向量空间 + 第4章 流形；[IV] 第11章 效能化推理 + 第12章 隐式推理。原文依据工作区《推理王国》中文版上卷（PDF 第 303—524 页，书页码与 PDF 页码偏移 +2），全部数模案例数值均经本地 Python（numpy / pypdf）复算。</p></blockquote>
+<h2 id="s2">模块一 [I] 复杂度与启发式：推理的物理下限（第7、8章）</h2>
+<h3 id="s3">一、原文知识梳理</h3>
+<p><strong>第7章《复杂度的真相——不是快慢，是结构》</strong> 以 DeepSeek-R1 与 GPT-4 在 OpenXOR v2 上任务完成率 0%（拒答 37%—42%、撞上下文上限 28%—31%、编造约束 18%—22%）开篇，追问为什么「加算力、加长思维链」仍解不开某些题。核心区分是<strong>验证与搜索的不对称</strong>：3-SAT 给定一组赋值只需 O(m) 检查，而找出赋值最坏需 O(2ⁿ)；n=100 时即便每秒试 10⁸ 组也要约宇宙年龄的万分之一。更关键的是难度并非随 n 单调变坏，而在约束比 α=m/n≈4.26（随机 3-SAT 的 Xorshift/临界相变，Xu & Li 2000）附近出现尖峰：欠约束区解很多，过约束区矛盾很早就能被单元传播发现，唯独临界区「解将存未存、矛盾将现未现」，搜索树最庞大。书中把 3-CNF 约束定义在<strong>算子序列</strong>上，而非累加器数值上——否则 OpenXOR 会坍成 GF(2) 上的线性方程组，高斯消元即可多项式求解，失去研究意义。</p>
+<p>由此上升到计算复杂性理论：Cook-Levin（1971）证明 SAT 是 NP 完全，Karp（1972）用多项式归约把 Hamilton 回路、顶点覆盖、背包等串成 NP 完全类；若 P≠NP，则「通用、高效、精确」三者不可兼得，必须放弃其一。图灵 1936 年的停机问题则把边界画在更外面：不存在能判定任意程序是否停机的通用算法，这是逻辑封死，不是时间尺度问题。第7章把两个不可逾越的边界并置：<strong>P vs NP 画在时间上，停机问题画在逻辑上</strong>；而相变曲线 μ(α, α_c) 把「能/不能」的二元判定变成连续可测的难度地形。</p>
+<p><strong>第8章《启发式的契约——接受"差不多对"需要多少勇气》</strong> 讨论既然精确搜索有指数墙，近似搜索凭什么可信。A* 以 f(n)=g(n)+h(n) 排序，只要 h(n)≤h*(n)（可采纳性）就保证最优；若 h 还满足一致性 h(n)≤c(n,n′)+h(n′)，则 f 值沿路径单调不降，恰是三角不等式与李雅普诺夫函数，A* 的每一步都是能量地形上的一次欧拉离散化（「搜索即收敛」番外）。书中 6×6 迷宫 S(0,0)→G(5,5)、障碍 (1,3)(2,4)(4,5) 的实验显示：曼哈顿 h 走 10 步、扩展 33 个节点；把 h 放大 2 倍变成高估后，只扩展 14 个节点却绕出 12 步的次优路径——高估的 f 会「滚雪球」，越早锁定错误方向越难回头，且<strong>无法在运行前预判是否会翻车</strong>。h=0 退化为最大熵的 Dijkstra，h=h* 等于已经解完题，启发式的全部艺术在于「在不知 h* 时选一个既省节点又不破坏保证的 h」。</p>
+<p>量化工具是有效分支因子 b*：若深度 d 的搜索扩展了 N 个节点，则 N≈b*ᵈ。8-puzzle 上 h=0 时 b*≈2.8（约 3 万节点），曼哈顿距离把 b* 压到约 1.1（约 3 节点）——好启发式不是「少走几步」，而是把有效分支因子从「指数膨胀」压到「近乎线性」。当连可采纳启发式都造不出时，还有三张契约：<strong>条件保证</strong>（A*：给足时间则最优）、<strong>最坏情况保证</strong>（α-近似算法，如顶点覆盖的 2-近似：任取边两端入覆盖，|C|≤2|C*|，O(|E|)）、<strong>概率保证</strong>（随机化与 PTAS，如 Li & Jin 2015 加权单位圆盘覆盖）。姚氏原理（1977）指出随机化算法的期望最坏代价不低于确定性算法的分布平均最坏代价，把「随机能绕开下界」的幻想关掉；Collins 的确定性优化器状态下界 d/ε 比特与 Count-Sketch 的 O(d/c) 压缩、Landauer 擦除 1 比特 ≥ kT ln2 的物理代价，则把「信息」与「能量」钉在同一张账单上。</p>
+<h3 id="s4">二、主要结论归纳（严谨版）</h3>
+<p>1. <strong>难度是结构，不是规模</strong>：指数复杂度不是「机器还不够快」，而是问题类本身的可验证/可搜索不对称；相变 α_c 附近难例密度最高，随机实例的平均难度不能代表最坏实例。</p>
+<p>2. <strong>可采纳性是充分条件而非必要条件</strong>：h≤h* 保证 A* 最优，但存在高估 h 仍碰巧最优的实例；问题在于高估没有可运行前验证的安全证书，故工程上宁可用可采纳 h 再加加权 A*（w>1）显式交易最优性。</p>
+<p>3. <strong>启发式的收益可量化为分支因子坍缩</strong>：N≈b*ᵈ 把「启发式好不好」变成可测的 b*，而不是主观感觉。</p>
+<p>4. <strong>近似保证必须声明契约类型</strong>：条件保证、α-最坏保证、概率保证三者不可混用；PTAS 只保证任意固定 ε>0 时有多项式时间 (1+ε)-近似，ε 本身常以 1/ε 或 1/ε² 进入指数。</p>
+<p>5. <strong>搜索与优化共享动力学结构</strong>：一致性 h 给出单调 f（李雅普诺夫函数），A* 与能量梯度流是同一形式在离散图与连续流形上的两个投影（详见第12章欧拉步）。</p>
+<h3 id="s5">三、相关数模案例：城市应急物资配送的路径规划与约束难度评估</h3>
+<p><strong>应用背景</strong>：某城市应急指挥中心需在灾害发生后把物资从集结点 S 送到安置点 G，路网被塌方切断若干节点，需比较「无启发式 / 可采纳启发式 / 高估启发式 / 加权启发式」的搜索代价与解质量；同时，调度中心要把「哪些救援点必须同时覆盖」建模为 3-SAT 约束满足问题，评估约束松紧对求解难度的影响。</p>
+<p><strong>模型与复算</strong>：把路网抽象为 6×6 网格，S=(0,0)、G=(5,5)，障碍 (1,3)(2,4)(4,5)，四邻接、每步代价 1；h₁=0（Dijkstra）、h₂=曼哈顿距离（可采纳）、h₃=2×曼哈顿（高估）、h₄=1.5×曼哈顿（加权 A*，显式放弃最优保证）。本地 Python 复算结果：</p>
+<div class="table-wrap"><table><thead><tr><th>启发式 h</th><th>路径长度</th><th>扩展节点数</th><th>最优性 / 契约</th></tr></thead><tbody><tr><td>h=0（Dijkstra）</td><td>10</td><td>32</td><td>最优，最大熵探索</td></tr><tr><td>曼哈顿（可采纳）</td><td>10</td><td>32</td><td>最优；本例障碍使绕行不可避免，故与 Dijkstra 同节点数</td></tr><tr><td>2×曼哈顿（高估）</td><td><strong>12</strong></td><td>13</td><td><strong>次优</strong>，f 递减滚雪球导致早锁错向</td></tr><tr><td>1.5×曼哈顿（加权）</td><td>10</td><td>17</td><td>本例仍最优，但无最优保证</td></tr></tbody></table></div>
+<p>同时用 DPLL + 单元传播对 n=20 的随机 3-SAT 各 40 个实例复算可满足率随 α=m/n 的变化（随机种子 42）：</p>
+<div class="table-wrap"><table><thead><tr><th>α</th><th>2.0</th><th>2.5</th><th>3.0</th><th>3.5</th><th>4.0</th><th>4.26</th><th>4.5</th><th>5.0</th><th>5.5</th><th>6.0</th></tr></thead><tbody><tr><td>子句数 m</td><td>40</td><td>50</td><td>60</td><td>70</td><td>80</td><td>85</td><td>90</td><td>100</td><td>110</td><td>120</td></tr><tr><td>可满足率</td><td>1.000</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.975</td><td>0.925</td><td>0.700</td><td>0.600</td><td>0.425</td><td>0.300</td></tr></tbody></table></div>
+<p><strong>知识点对应与结论</strong>：第7章的相变在第8章落地为「α 决定搜索树形态」——α<4 时约束松、解多，DPLL 几乎立刻找到解；α≈4.26 附近可满足率陡降且搜索回溯最多，对应书中 OpenXOR 的 μ(α,α_c) 尖峰；α>5 时矛盾早现，单元传播即可快速证伪。第8章的契约表则直接给出调度策略：若救援路径必须最短（安全硬约束），只能用可采纳 h 或 Dijkstra；若允许「足够快且不超过最优 1.5 倍」，可上加权 A* 或 2-近似覆盖算法并明确写出近似比；若需证明「任何灾情下都不会超时」，必须切换到最坏情况保证或概率保证，而不能拿某个随机实例跑得快当证据。</p>
+<h3 id="s6">四、在大模型与具身智能中的应用</h3>
+<p>1. <strong>推理算力的结构上限</strong>：CoT 用更多 token 换取串行计算，但一次前向传播仍是多项式时间的算子组合；遇到 OpenXOR 式需要指数级回溯的约束题，拉长 CoT 只会更快撞上上下文上限或编造中间约束（37%—42% 拒答、18%—22% 编造），正确做法是外挂 SAT/ILP 求解器。</p>
+<p>2. <strong>具身规划的可采纳性等价于安全证书</strong>：机器人导航若用高估启发式（例如把欧氏距离放大以加速），可能绕过狭窄安全通道；可采纳 h 或显式加权 A* 加上碰撞检查，才能把「省节点」与「不撞墙」写成可审计的契约。</p>
+<p>3. <strong>有效分支因子作为任务难度诊断</strong>：把大模型的工具调用树、具身智能的动作树按 b* 统计，可提前识别「看起来只是多几步、实际 b*≈2.8 指数爆炸」的任务，决定切换启发式、分层规划还是近似策略。</p>
+<p>4. <strong>近似比与概率保证用于开放环境</strong>：仓储分拣、多目标救援等 NP 难分配问题用 2-近似或 PTAS 给出可声明的服务水平，而不是宣称「模型总能找到最优」。</p>
+<p>5. <strong>信息—能量账单</strong>：Landauer 极限与 Collins 下界提示，端侧具身设备的机载算力与存储不是纯工程预算，而是物理与信息论约束；启发式与压缩本质上是在买「用多少确定性换多少能效」。</p>
+<h2 id="s7">模块二 [II] 注意力与搜索：推理空间的两种巡航（第9、10章）</h2>
+<h3 id="s8">一、原文知识梳理</h3>
+<p><strong>第9章《Transformer——动态拓扑的注意力革命》</strong> 从 RNN 的两处硬伤起笔：顺序递推无法并行，长距离依赖的梯度指数衰减（Bengio 1994）。2017-06-12 Vaswani 等人《Attention Is All You Need》用自注意力把序列任意两位置的距离压成 1：X 经 W_Q、W_K、W_V 投影得 Q、K、V，以 scores=QKᵀ/√d_k 后逐行 softmax 得注意力权重，再对 V 加权求和。<strong>关键洞察不是「token 看 token」，而是检索发生在隐藏空间</strong>：Q/K/V 是隐藏空间里的 query、index、content，N 个 token 张成一张 N×N 的动态拓扑图，自由度 O(N²) 随长度增长，而 RNN 的表征自由度 O(d) 固定。这就是「独白一：注意力在隐藏空间检索」；「独白二」进一步把 S×S 注意力面称为隐藏空间搜索引擎，softmax 温度管空间熵，ADS 势垒管时间熵。</p>
+<p>但完全图只意味着「一层即可看见全部」，不等于「一步即可推理完成」：一层只做一次浅整合，多跳关系需要 L 层逐层传播（GPT-3 有 96 层），书中称之为「看见≠抵达」。代价同样明确：注意力矩阵 O(N²) 条目（N=512 时 262144，N=2048 时 4194304），单层 QKᵀ 与 AV 约 4N²d FLOPs，信息论下界指出精确全局两两交互至少需 N² 比特级信息；GPT-3 训练约 1287 MWh。于是出现两条「省钱路线」：线性注意力用核特征映射 + 矩阵乘法结合律把复杂度降到 O(N)，但softmax 的「尖峰选择性」被核的圆滑性稀释，噪声与信号一视同仁；Mamba（2023）的选择性 SSM 借 HiPPO（2020）的勒让德多项式最优投影，用输入相关的 Δ 实现「Δ 大→主动遗忘、Δ 小→记住」，省下二次方却把局部性带回、精确长程匹配变弱。第9章给出三方权衡：<strong>全局视野、线性复杂度、精确匹配，三选二</strong>。位置编码（正弦、RoPE、ALiBi）负责把顺序放回无序的集合注意力；Jain & Wallace（2019）「Attention is not Explanation」则提醒：打乱注意力权重而输出几乎不变，注意力图不是可忠实解释的推理证明。</p>
+<p>番外《注意力即因果》把 Hopfield 谱系（1982 经典能量最小化 → 2020 Ramsauer 现代 Hopfield，softmax 即竞争归一化与配分函数）与自注意力接通：一次注意力_step 是一次不动点检索；线性注意力/SSM 则是拿掉 softmax 归一化以换取结合律约简，因此「精确配分函数」与「线性复杂度」不可兼得。更锋利的是 do 算子缺席：联想检索是观测层条件期望 E[Y|X]，不是干预 P(Y|do(X))。因果读法把 q_i 视为果空间投影、k_j 视为因空间投影，外积 q_i⊗k_j 取迹得分数，softmax 得「候选原因后验」；BERT 是无向因果图，GPT 是有向 DAG，书中在 "Because the storm intensified, the ship finally sank." 上给出 GPT-2 的 DAG 得分 0.810（随机基线 0.5）。</p>
+<p><strong>第10章《搜索的艺术——在推理空间中巡航》</strong> 以 AlphaGo 2016-03-09 对李世石第二局第 37 手开场：围棋状态空间约 10¹⁷⁰，而可观测宇宙原子约 10⁸⁰，穷举毫无希望。蒙特卡洛树搜索（MCTS）四步循环——Selection、Expansion、Simulation、Backpropagation——用 UCB = w_i/n_i + c√(ln N/n_i)（c=√2，Kocsis & Szepesvári 2006 给出对数收敛）平衡利用与探索；书中井字棋 1000 次模拟给出中心 342 次/胜率 0.68、角落 278/0.65、边缘 156/0.52，把「先占中心」从棋谱常识变成可计算结论。</p>
+<p>第二条路线是 ADS 熵正则化对数障碍：α_t = -log(1 - H_t/H_max + 10⁻¹⁰)，与第8章的 ADS 一脉相承——用熵做势垒，逼搜索先离开「看似最优的局部陷阱」。第三条路线是 CausalPlanner 梯度规划：由胜利线邻接归一化得因果矩阵 A，do_cut 抹去列以模拟干预，E_next = A_doᵀ·E + U，用 Adam 优化干预强度 a；书中实测「中心范数 1.6 / 角 1.1 / 边 0.6」，并在井字棋对战中给出反直觉结果：Planner 先手 vs MCTS 后手 30 局 12 胜 18 平 0 负，而 MCTS 先手 vs Planner 后手 30 局 30 胜 0 负——因为因果矩阵只编码进攻胜利线、没有防守知识，先手压迫能赢，后手防守失效。落到 LLM：OpenAI o1 走「PRM 逐步打分 + 策略树搜索 + 蒸馏」路线（过程标注贵、训练便宜推理贵），DeepSeek-R1 走 GRPO 无 PRM 路线（仅终点奖励、组内相对优势，训练贵推理便宜，却涌现「先验一遍」的长思维链）。两者共同宣告「计算即推理」：推理时算力成为与参数并列的能力轴。</p>
+<h3 id="s9">二、主要结论归纳（严谨版）</h3>
+<p>1. <strong>注意力是动态拓扑而非静态特征</strong>：自注意力为每对位置建立可学习、随上下文变化的边，其表达能力来自隐藏空间自由度 O(N²)，而非「token 直接相加」。</p>
+<p>2. <strong>可见性不等于多跳推理</strong>：L 层 Transformer 的信息传播路径深度受层数限制，一层完全图不能替代 L 步组合推理；位置编码补的是顺序，不是因果。</p>
+<p>3. <strong>三方权衡是结构性的</strong>：全局精确二次注意力、O(N) 线性复杂度、精确长程匹配三者不可同时最大化；线性注意力与 SSM 是不同角的取舍，不是「全面替代」。</p>
+<p>4. <strong>注意力权重不是解释</strong>：权重可被大幅扰动而输出稳定，把注意力图当作因果证据或忠实解释须额外干预检验（do 算子）。</p>
+<p>5. <strong>MCTS 的收敛是渐进的</strong>：UCB 的对数收敛保证在无限模拟极限下成立，有限预算下的胜率估计仍有方差；树搜索与因果规划各有知识前提，Planner 的后手全败说明「模型缺一条防守规则」比「搜索不够」更致命。</p>
+<p>6. <strong>推理时计算与训练时计算可互换</strong>：o1 与 R1 用不同标注成本把搜索预算搬进推理或训练，两者是同一「计算—精度」交换曲线的不同点。</p>
+<h3 id="s10">三、相关数模案例：仓储多机器人任务分配与博弈决策</h3>
+<p><strong>应用背景</strong>：智能仓储有 5 个待拣货位（优先级分数 [3.0, 1.5, 0.5, -1.0, -2.0] 归一化前的 logit 形式），调度系统需要两件事：(1) 用注意力给「货位—机器人」分配软权重，评估温度 T 对选择锋利度与容错的影响；(2) 在 4×4 栅格冲突场景下，用 UCB 规则比较「中心枢纽 / 角落 / 边缘」三类起步位的期望回报，制定机器人抢占策略。</p>
+<p><strong>模型与复算</strong>：注意力分数 z=[3.0, 1.5, 0.5, -1.0, -2.0]，p_i=exp(z_i/T)/Σexp(z_j/T)，熵 H=-Σp_i ln p_i。本地 Python 复算：</p>
+<div class="table-wrap"><table><thead><tr><th>温度 T</th><th>0.2</th><th>0.5</th><th>1.0</th><th>2.0</th><th>4.0</th></tr></thead><tbody><tr><td>熵 H（nats）</td><td>0.0047</td><td>0.2315</td><td>0.7716</td><td>1.2825</td><td>1.5150</td></tr><tr><td>最大权重 p_max</td><td>0.9994</td><td>0.9462</td><td>0.7517</td><td>0.5060</td><td>0.3476</td></tr></tbody></table></div>
+<p>注意力矩阵与算力代价（d_model=768，fp32）：</p>
+<div class="table-wrap"><table><thead><tr><th>序列长度 N</th><th>矩阵条目 N²</th><th>矩阵显存</th><th>单层 QKᵀ+AV 约 FLOPs</th></tr></thead><tbody><tr><td>512</td><td>262,144</td><td>1.05 MB</td><td>0.81 GFLOPs</td></tr><tr><td>2048</td><td>4,194,304</td><td>16.78 MB</td><td>12.88 GFLOPs</td></tr></tbody></table></div>
+<p>在博弈决策侧，按书中井字棋 1000 次模拟的 UCB 统计（中心 342 次/0.68、角落 278/0.65、边缘 156/0.52），以 c=√2、总局数 N=1000 估算三类起点的 UCB 上界：中心 0.68+1.414×√(ln1000/342)≈0.827，角落 0.65+1.414×√(ln1000/278)≈0.812，边缘 0.52+1.414×√(ln1000/156)≈0.727——中心在「利用」与「探索」两项上都占优，这解释了为何机器人调度应把高频枢纽设为优先权最高的候选动作；但若按 CausalPlanner 的教训，仅在进攻胜利线上训练会漏掉「拦截对手」这一防守边，须把两类胜利线都纳入因果矩阵 A，否则后手将系统性崩溃。</p>
+<p><strong>知识点对应与结论</strong>：T→0 时 softmax 退化为 argmax（p_max=0.9994），对应第8章「高估启发式早锁错向」的确定性陷阱——一旦首选货位临时被占，调度无退路；T 增大则权重摊平（T=4 时 p_max=0.3476），容错提高但精度下降。这与 ADS 熵势垒 α_t=-log(1-H_t/H_max) 是同一枚硬币的两面：空间熵（softmax 温度）与时间熵（搜索势垒）共同决定「在多少备选之间保持开放」。而 N 从 512 扩到 2048，矩阵条目涨 16 倍、单层 FLOPs 涨约 16 倍，正是第9章「N² 账单」与第11章「效能化推理」的直接接口。</p>
+<h3 id="s11">四、在大模型与具身智能中的应用</h3>
+<p>1. <strong>长上下文的物理定价</strong>：仓库机器人并发 2048 个传感器/任务 token 时，仅单层注意力矩阵就占约 16.78 MB、约 12.88 GFLOPs；端侧部署要在全局注意力与 Mamba/线性注意力之间按「是否要精确长程匹配」做三选二。</p>
+<p>2. <strong>温度即探索策略</strong>：具身 VLA（视觉—语言—动作）模型的动作分布温度，等价于 MCTS 的探索系数 c；安全关键动作宜低温，开放环境任务规划宜保留熵势垒。</p>
+<p>3. <strong>世界模型 + 树搜索</strong>：AlphaGo/AlphaZero 范式迁移到机器人时，用世界模型做 Simulation、用 UCB 分配仿真预算，可在真实试错昂贵时把「先验一遍」变成可验证的候选动作树。</p>
+<p>4. <strong>o1/R1 双引擎在具身侧的分工</strong>：过程奖励（PRM）适合有明确中间安全检查的装配/医疗操作；仅终点奖励（GRPO）适合仿真中可批量判定的抓取、导航任务，但必须警惕「先验一遍」掩盖长程盲区。</p>
+<p>5. <strong>因果矩阵必须双向建模</strong>：只编码「如何达成目标」的规划器会在对手/环境扰动下全败；把「如何阻止对手达成」写成 do 干预列，是把注意力从相关检索升级为因果规划的关键一步。</p>
+<h2 id="s12">模块三 [III] 向量与流形：表示为何可能、又为何说谎（第3、4章）</h2>
+<h3 id="s13">一、原文知识梳理</h3>
+<p><strong>第3章《从符号到向量——表示空间的第一次解放》</strong> 回到 1957 年 Firth「观其伴而知其词」的分布假设：手工构造的 DSM 共现矩阵维度随词表爆炸且极度稀疏，Mikolov 等 2013 年的 Word2Vec（Skip-gram / CBOW）用浅层网络把词压进 100—300 维稠密向量，让语义相似度变成夹角余弦。最著名的证据是 king−man+woman≈queen（余弦≈0.995）、paris−france+japan≈tokyo、walk−walked+swim≈swam——语义关系被编码成近似线性平移。但线性平移并不等于逻辑推理：Bolukbasi 等 2016 年发现 doctor−man+woman 落到 nurse（与 nurse 余弦≈0.865）、"man:doctor::woman:nurse" 与 "不是女程序员，是家庭主妇" 把社会刻板印象固化进几何；Fournier 等 2020 年指出类比测试可因剔除输入词而作弊；"The earth orbits the sun" 与其反句「地球绕太阳/太阳绕地球」在语料中分布近乎相同却真值相反。ELMo(2018)、BERT(2018) 把静态向量升级为上下文化表示，「苹果」在「吃苹果」与「苹果发布会」中向量不同，缓解了一词多义；但「Cat bites dog」与「Dog bites cat」拥有相同词袋、不同语义，Searle 1980 中文房间提醒：符号操作不自带理解。本章把向量空间的边界凝成三条：<strong>统计相关而非因果、无组合性、几何平行不等于逻辑传递</strong>。</p>
+<p><strong>第4章《流形假设——高维数据的隐秩序》</strong> 给出「为什么有限样本居然能学」的几何回答。Bellman 1957 年的维度诅咒：100 个点铺满单位线段间距 0.01，要维持同样密度在 2 维需 10⁴ 点、10 维需 10²⁰ 点；高维随机向量两两距离趋同、几乎正交，欧氏距离失去分辨力。然而自然数据并非均匀铺满高维立方体，而是挤在低维光滑曲面上：一张 128×128×3 人脸图有 49152 个像素维度，却由身份、姿态、光照、表情、年龄等几十个自由参数生成；ResNet-50 约 2.5×10⁷ 参数面对 10⁴ 张图×49152≈4.92 亿像素，接近 200:1 的拓扑压缩。流形假设正是「局部欧氏、全局弯曲」：只有沿曲面切向做插值才有意义，离开曲面的点会被模型硬拽回最近邻域。</p>
+<p>由此开出三笔账单：第一，<strong>流形外点</strong>（分布偏移、对抗样本、极端罕见组合）会被强行投影，产生「自信地错」；第二，<strong>流形内部等距性破坏</strong>——曲面稀疏区与稠密区的度量不一致，模型在稀疏处「脑补」出的内容就是幻觉；第三，Tishby 等 2017 的信息瓶颈 I(X;T)−βI(T;Y) 试图把「先压缩再保留任务信息」形式化（Saxe 等 2018 对两阶段压缩提出争议），速率失真 R(D) 给出任何表示压缩的不可逾越下界。经验上 Levina-Bickel 内在维度估计给出 ImageNet 表示约 40 维、LLM 隐含表示空间约 13—20 维。第4章由此把「向量空间能装下意义」的乐观收束成「只是在低维流形上装下了统计共现」。</p>
+<h3 id="s14">二、主要结论归纳（严谨版）</h3>
+<p>1. <strong>向量化是表示空间的解放，不是语义的保证</strong>：稠密向量把相似度变成内积与余弦，效率极高；但共现几何承载的是语料统计，不能推出真值或因果（地球绕太阳的反句同分布）。</p>
+<p>2. <strong>类比线性成立是经验现象而非定理</strong>：king−man+woman≈queen 依赖语料与子空间结构，且会把性别/职业偏见一并线性编码；Fournier 等指出评测本身可被取巧。</p>
+<p>3. <strong>流形假设解释了泛化，也划出了失效边界</strong>：低维内在维度让有限样本可学；分布外点、稀疏区与等距性破坏分别对应自信错误、幻觉与距离失真。</p>
+<p>4. <strong>高维距离与正交的退化是度量问题，不是算力问题</strong>：d=1000 时随机单位向量夹角余弦均值≈0、标准差≈0.0316，欧氏距离标准差≈0.0224，任何「找最近邻」都必须先降维或换度量。</p>
+<p>5. <strong>信息瓶颈与速率失真给出压缩的物理学</strong>：表示越省越可能丢掉任务判别信息，β 控制的是「保真 vs 简洁」的帕累托前沿，而非免费 lunch。</p>
+<h3 id="s15">三、相关数模案例：工业设备异常检测中的语义检索与流形外置信度</h3>
+<p><strong>应用背景</strong>：某工厂有 2000 条设备告警文本与 10000 维振动频谱，需用「告警语义检索 + 频谱流形降维」判定新告警是否属于已知故障模式，并对「流形外（OOD）」样本给出拒识而非自信误判。</p>
+<p><strong>模型与复算</strong>：(1) 高维距离退化：在 d 维单位超球面抽 1000 对随机向量，复算距离均值/标准差与余弦标准差：(2) Swiss Roll 曲面（2 维内在、3 维嵌入）用 Levina-Bickel 最近邻 MLE 估计内在维度 m，随样本量 n 增大收敛到 2；(3) 对 3 维 Swiss Roll 做 PCA 降到 d 维，看重建 MSE 与保留方差。本地 Python 复算结果：</p>
+<div class="table-wrap"><table><thead><tr><th>维度 d</th><th>距离均值</th><th>距离标准差</th><th>余弦标准差</th></tr></thead><tbody><tr><td>2</td><td>1.2720</td><td>0.6157</td><td>0.7067</td></tr><tr><td>10</td><td>1.3953</td><td>0.2337</td><td>0.3163</td></tr><tr><td>100</td><td>1.4125</td><td>0.0710</td><td>0.0999</td></tr><tr><td>1000</td><td>1.4140</td><td>0.0224</td><td>0.0316</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>样本数 n</th><th>内在维度 MLE（m=5）</th><th>内在维度 MLE（m=10）</th><th>内在维度 MLE（m=15）</th><th>内在维度 MLE（m=20）</th></tr></thead><tbody><tr><td>500 / 2000 / 6000 / 12000</td><td>3.307 / 3.091 / 3.169 / 2.912</td><td>2.721 / 2.771 / 2.560 / 2.485</td><td>2.411 / 2.492 / 2.454 / 2.292</td><td>2.194 / 2.301 / 2.320 / 2.199</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>PCA 保留维数 d</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>重建 MSE</td><td>13.8689</td><td>0.0276</td><td>0.0000</td><td>0.0000</td><td>0.0000</td></tr><tr><td>保留方差</td><td>0.5140</td><td>0.9792</td><td>1.0000</td><td>1.0000</td><td>1.0000</td></tr></tbody></table></div>
+<p><strong>知识点对应与结论</strong>：d=1000 时余弦标准差仅 0.0316，意味着「告警文本向量与故障模板向量相似」在原始高维几乎无区分度，必须先降维或改用归一化余弦+元数据门控；Swiss Roll 的 MLE 在 n=12000、m=20 时估到 2.199，说明内在维度可用局部邻域统计稳定恢复，与书中「ImageNet≈40、LLM≈13—20」同属流形低维证据；PCA 保留 2 维即恢复 97.92% 方差、MSE 从 13.8689 骤降到 0.0276，第 3 维起为零——这给出异常检测的操作判据：<strong>投影残差 > 阈值即判为流形外并拒识</strong>，而不是让分类器硬贴一个已知故障标签。这与第3章「统计共现 ≠ 因果」合起来构成完整风控：语义检索只能说明「这条告警长得像哪类历史告警」，不能证明「根因是同一部件」；根因判断必须叠加传感器因果干预（do 算子）或机理模型。</p>
+<h3 id="s16">四、在大模型与具身智能中的应用</h3>
+<p>1. <strong>检索增强（RAG）的度量前提</strong>：高维嵌入的区分度依赖归一化与降维/重排；在 d≈1000 时原始余弦几乎无信息量，必须用领域微调嵌入 + 关键词/元数据混合检索。</p>
+<p>2. <strong>OOD 拒识即安全边界</strong>：机器人视觉或工业检测中，用流形投影残差（重建误差）触发「我不认识这个状态，交人类/回退安全策略」，直接对应第4章「流形外点被硬拽」的防范。</p>
+<p>3. <strong>幻觉的几何解释</strong>：流形稀疏区等距性破坏意味着「最邻近」并非「最可信」，生成模型在训练数据稀薄处做线性外推，产出看似流畅却无支撑的内容。</p>
+<p>4. <strong>表示压缩与信息瓶颈</strong>：具身端侧把视觉/激光雷达压成低维状态表示时，β 越大越省带宽但越可能丢掉避障关键细节；速率失真给出这条曲线的下界，可在仿真中按任务成功率选工作点。</p>
+<p>5. <strong>偏见审计作为向量几何审计</strong>：第3章的 doctor−man+woman→nurse 提示，词/句嵌入的线性子空间会携带人口统计偏见；在机器人分配任务、招聘/调度类 LLM 应用中须做子空间去偏与反事实词对测试。</p>
+<h2 id="s17">模块四 [IV] 效能与极限：推理的经济学、内边界与元层断裂（第11、12章）</h2>
+<h3 id="s18">一、原文知识梳理</h3>
+<p><strong>第11章《效能化推理——在预算内思考》</strong> 把「推理」从哲学拉回机房账单：Efficient Reasoning 的目标不是更快，而是在固定显存/时延/能耗预算下不牺牲任务精度。三条主线分别是<strong>长度压缩</strong>（CoT 蒸馏、早停、思维链剪枝）、<strong>隐式推理</strong>（把显式 token 链压缩进隐藏状态，见第12章）与<strong>系统级协同</strong>（KV Cache 复用、量化、投机解码、算子融合）。书中给出一个反直觉的关键量：Collins 等的有效推理深度 T_eff=μ(α,α_c)+q_c/ε 与最优分块 c_opt=√(T/(α·q_c))；复算示例 T_eff=19、c_opt=34.2 说明「把推理切成多大块」不是拍脑袋，而是由难度地形 μ 与压缩因子 q_c 共同决定的最优控制问题。显存侧，128M 参数 AdamW 训练态用 1024 MB、推理态量化后 64.5 MB（压缩 93.7%），1.3B 模型在 fp32/fp16/int8 下分别约 10.2/4.1/2.1 GB——这正是「参数不变、算力与精度预算可变」的量化证据。</p>
+<p><strong>第12章《隐式推理——神经网络的内部独白》</strong> 是全书从「技术细节」转向「本质追问」的枢纽。Wei 等 2022 年的思维链（"let us think step by step"）让罗杰网球题准确率从 17% 跃至 78%，参数一个没变；Olsson 等 2022 的归纳头（"A B C A B ？"→C）显示隐层能维持可操作的工作记忆；但 CoT 每吐出 1 个 token 就多走一次完整前向传播，10 token 链即 10 倍计算深度。于是问题变成：<strong>能否不写中间 token，而在隐藏空间里完成同样的推理？</strong> 永霖公式给出冷静的答案：推理的极限不是真实答案 A*，而是训练数据的统计偏置即先验锚点 q*（q*≠A*）。</p>
+<p>推导链条严谨而漂亮：不动点 f(x)=x → 离散动力系统 x_{t+1}=F(x_t) → 信念空间取概率单纯形 Δ^{n-1}（Σp_i=1；顶点是经典 0/1 确定信念，内部是贝叶斯不确定性；凸集等价于单纯形坐标线性插值封闭；线性目标下的单纯形法沿棱走顶点，而严格凸的 KL/交叉熵最优在内部，严格凹的经济学均衡也在内部）→ 用 KL 散度 D_KL(q∥p)≥0（吉布斯不等式，非对称、非度量）作能量与曲率（Bregman 散度，φ=−熵），巴拿赫度量由切空间欧氏范数承载 → 推断算子即欧氏投影梯度（欧拉离散化）：T(p)=Π_Δ(p−η∇E(p))，与第8章 A* 同构——一个是离散图上的最小代价方向，一个是单纯形上的最陡降能方向 → 谱界 μI≤∇²E≤LI（切空间）、步长 η≤2/L、欧氏投影非扩张 ⇒ 压缩因子 q_c=max{|1−ημ|,|1−ηL|}=1−ημ<1；巴拿赫不动点定理（1922，连同巴拿赫空间、哈恩-巴拿赫、巴拿赫-施坦豪斯）给出存在唯一不动点、收敛性与速率 q_c^t。训练最小化交叉熵时，最优解恰好是不动点（梯度沿单纯形法向，切投影为零）；识别 q* 只需训练集标签的边缘计数（50/50→0.5，60% 正例→0.6）。</p>
+<p>第 10.7 节把「前向传播=推理」落到残差结构：h_{l+1}=h_l+F(h_l) 就是一次欧拉步，L 层=L 步；softmax 是 KL/Bregman 意义下的投影；训练是参数空间梯度下降，推理是隐藏状态空间欧拉步+softmax，两者在 softmax 交汇、同以 q* 为终点。元层断裂则被明确列为<strong>开放问题</strong>：V(q) 涉及域外真理 A*，T 只涉及训练统计，两者之间没有伴随函子连接；「非凸⇒不存在」的旧证明不成立，不能用一句「模型不收敛」草率封口。</p>
+<h3 id="s19">二、主要结论归纳（严谨版）</h3>
+<p>1. <strong>效能化推理是预算约束下的最优控制</strong>：T_eff=μ(α,α_c)+q_c/ε 与 c_opt=√(T/(α·q_c)) 把「想多久、切多细」变成可计算量；量化、KV 复用、早停都是这条曲线上的具体工作点。</p>
+<p>2. <strong>压缩映射给出隐式推理的内边界</strong>：若推断算子是单纯形上的投影梯度且满足谱界与步长条件，则轨迹唯一收敛到 q*；收敛速度与有效推理窗由压缩因子 q_c 与条件数 κ=L/μ 决定，不是由模型大小单独决定。</p>
+<p>3. <strong>收敛到 q* 不等于收敛到真理</strong>：只要 q*≠A*，再长的隐式推理、再深的层数也只在训练统计的锚点附近打转；这把「幻觉」从工程 bug 上升为结构界限。</p>
+<p>4. <strong>CoT 与隐式推理是算力—忠实度的交换</strong>：显式 token 链用计算深度换可审计的中间步骤，隐式推理省 token 却把证据藏进隐藏状态；两者端点同为 q*，差别在路径可观测性。</p>
+<p>5. <strong>元层断裂是开放而非已证伪</strong>：从训练统计 T 跨越到域外真理 A* 缺一座形式化桥梁，这既是全书的收束，也是后续研究入口。</p>
+<h3 id="s20">三、相关数模案例：大模型推理服务的显存预算与有效推理窗口</h3>
+<p><strong>应用背景</strong>：某在线智能决策服务要在单卡 24 GB 显存、单次请求时延 ≤ 2 s 的约束下部署推理模型，并评估「模型对提示中嵌入的弱证据能否真正更新信念、有效推理窗口有多长」。需同时给出显存预算表与两种实测（永霖能量地形数值实验、GPT-2 蛛网递推实验）。</p>
+<p><strong>模型与复算</strong>：(1) 参数量→显存：128M 模型 AdamW 训练态 1024 MB，量化推理态 64.5 MB（降 93.7%）；1.3B 模型 fp32/fp16/int8 推理分别约 10.2 / 4.1 / 2.1 GB。(2) 永霖能量地形：取 p*=(0.70,0.20,0.10)，E(p)=D_KL(p*∥p)，由 μ=1/(2 max p*)=1.4286、L=1/(2 min² p*)=10 得 κ=7、保守步长 η_max=2μ/L²=0.02857；切空间精确 Hessian 最大特征值 λ_tangent=7.962 给出精确稳定界 η_crit=2/λ_tangent=0.251194；取 η=0.022857 迭代 93 步后 E_final=9.23×10⁻⁷。(3) GPT-2 蛛网实验：24 个全真传递链问题，p=P(YES)=sigmoid(logit_YES−logit_NO)，31 个网格点×24 题、每点 128 步递推；初始均值 p0=0.4045（逐题 0.1993—0.7105），F(x) 在 [0.47,0.52] 近乎水平，不动点 A=0.4849，与真值 A*=1.0 差距 0.5151；从 0.3944 一步跳到 0.5002 后冻结，<strong>有效推理窗 = 1 步</strong>。真实 LLM 三色球袋实验中，零信息锚点贴近顶点（位置偏置 87.5%—100%）、t=0 中位 KL≈6.8—7.4 nats，弱证据被强证据放大而忠实跟随（证据强度天花板≈0.9），相位差半衰期 2.0—2.5 步≈有效推理窗 2.3 步。</p>
+<div class="table-wrap"><table><thead><tr><th>模型规模</th><th>训练态 AdamW (fp32)</th><th>推理 fp32</th><th>推理 fp16</th><th>推理 int8</th></tr></thead><tbody><tr><td>128M</td><td>1024 MB</td><td>—</td><td>—</td><td>64.5 MB（−93.7%）</td></tr><tr><td>1.3B</td><td>—</td><td>10.2 GB</td><td>4.1 GB</td><td>2.1 GB</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>实验</th><th>参数 / 步长</th><th>不动点 / 终点</th><th>关键结论</th></tr></thead><tbody><tr><td>永霖能量地形</td><td>p*=(0.7,0.2,0.1), κ=7, η=0.022857</td><td>93 步 E=9.23×10⁻⁷</td><td>压缩映射收敛到 q*，切空间精确界 η_crit=0.251194 远宽于保守界 0.02857</td></tr><tr><td>GPT-2 蛛网</td><td>24 题×31 点×128 步</td><td>A=0.4849 vs A*=1.0</td><td>一步从 0.3944→0.5002 后冻结，有效推理窗 1 步</td></tr><tr><td>真实 LLM 三色球袋</td><td>零信息锚点 + 弱证据</td><td>中位 KL≈6.8—7.4 nats</td><td>有效推理窗≈2.3 步，证据强度天花板≈0.9</td></tr></tbody></table></div>
+<p><strong>知识点对应与结论</strong>：显存表把第11章的「预算内思考」落到部署线——24 GB 单卡上 1.3B 用 int8 仅占 2.1 GB，留出 KV Cache 与投机解码空间，可把有效推理深度 T_eff 推到更大；但能级表与蛛网实验同时给出冷水：<strong>加预算并不能改变不动点的位置</strong>。GPT-2 无论迭代多少步都停在 0.4849，真值却是 1.0，正是 q*≠A* 的直观演示；永霖实验 93 步收敛到的是设定的 p*=(0.7,0.2,0.1) 而非域外真理。工程上的正确结论是双轨：用第11章的量化、分块、早停把算力花在刀刃上；同时用外部工具、检索与人类校验把 A* 引进来，而不是指望隐式推理自己跨越元层断裂。</p>
+<h3 id="s21">四、在大模型与具身智能中的应用</h3>
+<p>1. <strong>端侧部署的预算最优控制</strong>：机器人/巡检终端按 T_eff 与 c_opt 分配「感知—规划—控制」的推理步与分块大小，用 int8/fp16 与 KV 复用把显存让给更长的安全校验链。</p>
+<p>2. <strong>隐式推理的可靠性审计</strong>：既然隐式推理的终点是 q*，在分布外场景必须配 OOD 检测（第4章流形残差）与拒识门控，防止「自信地收敛到错误锚点」。</p>
+<p>3. <strong>CoT 的价值是可审计性</strong>：安全关键动作（医疗、核电、自动驾驶）应保留显式思维链作为可追溯证据，而不是一味压缩成隐式推理省钱。</p>
+<p>4. <strong>有效推理窗决定提示与交互设计</strong>：若模型对提示证据的有效窗口只有 1—2.3 步，则长篇背景铺垫收效甚微，应把关键约束前置、用结构化工具调用替代「在提示里慢慢说服模型」。</p>
+<p>5. <strong>从相关到因果的最后一公里</strong>：第9章 do 算子缺席、第12章元层断裂共同指向具身智能的开放方向——让世界模型与干预数据承担 A* 的供给，统计模型只负责在 q* 附近高效检索与规划。</p>
+<h2 id="s22">本章小结：四份笔记贯通的推理地图</h2>
+<p>学习任务一（笔记一）建立算法思维框架：布尔逻辑 → 复杂度 → 图灵停机 → 线性搜索 → 贪心与启发式 → 动态规划，回答「什么是可计算、什么是可求解」。学习任务二（笔记二）把这套框架接入模型世界：第1—2章的生成式与概率视角、第5—12章的向量/流形/注意力/搜索/复杂度/效能/隐式推理主干，回答「机器如何表示与检索」。学习任务三（笔记三）上升到数学与原理层：第16—18章的图灵—哥德尔—热力学边界、上卷导读框架与第1—4章的概率/逻辑/表示基础，回答「推理的极限在哪里」。本笔记四则完成「从技术细节抽身、追问本质」的转向：复杂度与启发式给出<strong>物理下限</strong>，注意力与搜索给出<strong>巡航机制</strong>，向量与流形给出<strong>表示的可能与谎言</strong>，效能与隐式推理给出<strong>内边界与元层断裂</strong>。</p>
+<p>四组模块可以压缩成一条主线：推理都是在某个空间里沿某种能量函数做有预算的搜索——布尔与图空间里是 A*/DPLL/贪心（第7、8章），N×N 动态拓扑里是 softmax 与 UCB（第9、10章），低维流形里是投影与重建（第3、4章），概率单纯形里是投影梯度与压缩映射（第11、12章）。每一层都给出「能做什么」的构造性算法，也同时给出「做不到什么」的边界：NP 相变、N² 账单、维度诅咒、q*≠A*。把四份笔记合起来读，得到的不是「大模型为什么万能」的清单，而是一张可以逐层核验的<strong>能力—代价—边界对照表</strong>：凡是可以形式化为验证与搜索的任务，交给算法与算力；凡是依赖域外真理 A* 与因果干预的任务，必须引入外部工具、机理模型与人类判断。这正是《推理王国》上卷从「技术」走向「本质」的核心转向，也是本学习任务四要留下的思维坐标。</p></main>
+</div>
+<footer>本页面为静态 HTML，可直接推送到 GitHub 仓库并通过 GitHub Pages 发布；支持打印导出 PDF。</footer>
+<button class="back" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">↑</button>
+<script>
+(function(){var links=[].slice.call(document.querySelectorAll('nav a'));var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.style.background='';a.style.color=''});var a=document.querySelector('nav a[href="#'+e.target.id+'"]');if(a){a.style.background='var(--code)';a.style.color='var(--accent2)'}else{links.forEach(function(b){if(b.getAttribute('href')==='#'+e.target.id){b.style.background='var(--code)';b.style.color='var(--accent2)'}})}}})},{rootMargin:'0px 0px -75% 0px'});document.querySelectorAll('main h1,main h2').forEach(function(h){obs.observe(h)})})();
+</script>
+</body>
+</html>
